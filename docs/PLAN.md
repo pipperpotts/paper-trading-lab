@@ -25,6 +25,8 @@ The Claude reviewer and the eval:
 - `npm run sweep`: the eval. Random spread run (200 seeds, 3 coins); results in the README.
 - First paid run: $0.09, 255 reviews, 2 suggestions, 0 kept. Inconclusive: the prompt let Claude pass, random can't. See the README.
 - `npm run dashboard`: one self-contained results page built from a sweep log.
+- Like-for-like run (ADR 0002): $0.56, 7 of 10 coins, pass mark 9, so it can't be told from luck. Results in the README.
+- One-page portfolio case study written (kept outside this repo).
 
 ## Next
 
@@ -32,17 +34,17 @@ Claude's list:
 
 | Task | Model | Depends on |
 |---|---|---|
-| Run the like-for-like eval (ADR 0002, built and priced, not run): likely $0.30 to $1.20, cap $2, about 9 minutes | Opus (easy to fool yourself) | Cost OK |
+| Repeat the same test, unchanged, on a different period (last one cost $0.56) | Opus (easy to fool yourself) | Period fixed in a new ADR, then cost OK |
 | Live paper mode on a real-time public feed (still fake money) | Sonnet (routine build) | Everything above |
 
 Owner's list:
 
 | Task | Depends on |
 |---|---|
-| Approve the like-for-like eval | Blocks the next Claude result |
-| Decide whether the repo goes public as a portfolio piece | Best after the like-for-like eval |
+| Approve a repeat on another period (optional) | Blocks the next Claude result |
+| Decide whether the repo goes public as a portfolio piece | Nothing; the result is in |
 
-Command for the like-for-like eval (PAID, ask first):
+Command used for the like-for-like eval (PAID, ask first; change `--end` for a new period):
 
 ```bash
 npm run sweep -- --must-suggest --end 2026-06-21 --claude-runs 5 --max-cost 2 \

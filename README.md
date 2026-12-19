@@ -36,6 +36,25 @@ Claude passed on 253 of 255 reviews. It made two suggestions and the judge turne
 
 This doesn't show whether Claude's ideas are any good. The prompt told it to pass when evidence was thin, while the random reviewer must suggest something every week. The next test has to make both play by the same rule. This run also didn't log Claude's reasons for passing; later runs do.
 
+### Like-for-like Claude run (19 Dec 2026, Haiku 5.5, 5 runs on 10 coins, $0.56)
+
+Both reviewers had to suggest a change every week, on an older period, with the pass mark fixed first ([ADR 0002](docs/adr/0002-like-for-like-test.md)). Claude's middle run beat the middle random run on **7 of 10 coins. The pass mark was 9, so this can't be told from luck.**
+
+| Coin | Claude, middle run | Random, middle run | Ahead |
+|---|---|---|---|
+| BTC | +3.8% | +3.7% | Claude |
+| ETH | -1.9% | -3.0% | Claude |
+| SOL | -1.2% | +0.7% | Random |
+| BNB | +3.2% | +4.6% | Random |
+| XRP | -3.3% | -2.6% | Random |
+| ADA | +5.2% | -6.6% | Claude |
+| DOGE | -8.1% | -13.5% | Claude |
+| AVAX | -11.6% | -13.4% | Claude |
+| LINK | +1.1% | -4.7% | Claude |
+| LTC | -1.5% | -5.9% | Claude |
+
+Final test: 29 April to 21 June 2026. Claude still lost money on 6 of the 10, so beating random is not the same as making a profit.
+
 ## Run it
 
 Needs Node 24 or later.

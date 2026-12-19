@@ -26,6 +26,8 @@ header p{color:var(--on2);font-size:18px;margin-top:14px}header p:last-child{fon
 .in{display:block}
 #coins{margin-top:-104px;padding-top:0}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.many .three{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}.many .panel{padding:16px}
+#quotes{max-height:480px;overflow-y:auto;margin-top:16px;padding-right:12px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
 .panel p{color:var(--ink2);font-size:15px;margin-top:4px}
 svg{display:block;width:100%;overflow:visible}svg text{font:13px "Red Hat Text",system-ui,sans-serif;fill:var(--ink2);font-variant-numeric:tabular-nums}
@@ -70,7 +72,7 @@ footer{color:var(--ink2);font-size:14px}
     <div id="tally"></div>
     <ul class="key"><li><i style="background:var(--kept)"></i>Kept</li><li><i style="background:var(--down)"></i>Turned down by the judge</li><li><i style="background:var(--pass)"></i>Passed, no suggestion</li></ul>
   </div>
-  <div id="said"><h2>What Claude suggested</h2><div id="quotes"></div></div>
+  <div id="said"><h2>What Claude suggested</h2><p id="count"></p><div id="quotes" tabindex="0" role="region" aria-label="Claude's suggestions"></div></div>
 </div></section>
 
 <section class="band"><div class="in">
@@ -92,7 +94,7 @@ const day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'
 const name={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',BNB:'BNB',XRP:'XRP',ADA:'Cardano',DOGE:'Dogecoin',AVAX:'Avalanche',LINK:'Chainlink',LTC:'Litecoin'},nm=c=>esc(name[c]||c);
 const LABEL={lookbackBars:'Lookback',entryThresholdPct:'Entry threshold',stopPct:'Stop-loss',takeProfitPct:'Profit target',cooldownBars:'Cooldown',maxHoldBars:'Longest hold'};
 const plain=s=>s.replace(/^(\w+) (\S+) -> (\S+): /,(m,k,a,b)=>{const v=n=>n==='null'?'none':k.endsWith('Pct')?+(n*100).toFixed(2)+'%':n+' bars';return LABEL[k]?`${LABEL[k]} from ${v(a)} to ${v(b)}. `:m});
-const hasClaude=D.reviews>0;
+const hasClaude=D.reviews>0;document.body.classList.toggle('many',D.coins.length>6);
 $('headline').textContent=D.headline;$('summary').textContent=D.summary;
 const days=[D.coins[0].curve.time[0],D.coins[0].curve.time.at(-1)];
 $('meta').textContent=`Run on ${new Date(D.ranOn).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}. Final test: ${day(days[0])} to ${day(days[1])}.`+(hasClaude?` ${D.model}, ${D.reviews} reviews, $${D.spentUsd.toFixed(2)} spent.`:'');
@@ -116,10 +118,10 @@ $('hist').innerHTML=D.coins.map(c=>{const m=hasClaude&&c.claude.length?mid(c.cla
  watch(svg,()=>{const W=svg.clientWidth,T=34,B=196,x=v=>(v-lo)/(hi-lo)*W,w=W/b.length;let s='';
   b.forEach((n,k)=>{const h=n/top1*(B-T),y=B-h,bw=Math.max(1,w-2);if(n)s+=`<path d="M${k*w+1} ${B}V${y+Math.min(3,h)}q0 ${-Math.min(3,h)} ${Math.min(3,bw/2)} ${-Math.min(3,h)}h${Math.max(0,bw-2*Math.min(3,bw/2))}q${Math.min(3,bw/2)} 0 ${Math.min(3,bw/2)} ${Math.min(3,h)}V${B}z" fill="var(--luck)"/>`});
   s+=`<path d="M0 ${B+.5}H${W}" stroke="var(--line)"/>`;
-  for(let v=Math.ceil(lo/10)*10;v<=hi;v+=10)s+=`<text x="${x(v)}" y="${B+19}" text-anchor="${x(v)<14?'start':x(v)>W-14?'end':'middle'}">${v?pct(v).replace('.0',''):'0%'}</text>`;
+  const gap=W/((hi-lo)/10)<44?20:10;for(let v=Math.ceil(lo/gap)*gap;v<=hi;v+=gap)s+=`<text x="${x(v)}" y="${B+19}" text-anchor="${x(v)<14?'start':x(v)>W-14?'end':'middle'}">${v?pct(v).replace('.0',''):'0%'}</text>`;
   if(c.claude.length){const rs=c.claude.map(r=>r.ret),m=mid(rs),same=rs.every(r=>Math.abs(r-m)<.005),px=x(m);
    for(const r of rs)s+=`<path d="M${x(r)} ${B}V${T-8}" stroke="var(--claude)" stroke-width="2"/><circle cx="${x(r)}" cy="${T-8}" r="5" fill="var(--claude)" stroke="var(--panel)" stroke-width="2"/>`;
-   const right=px<W*.55;s+=`<text class="strong" x="${px+(right?10:-10)}" y="${T-4}" text-anchor="${right?'start':'end'}">${same?`Claude, all ${rs.length} runs`:'Claude, middle run'}</text>`}
+   const right=px<W*.55;if(W>240)s+=`<text class="strong" x="${px+(right?10:-10)}" y="${T-4}" text-anchor="${right?'start':'end'}">${same?`Claude, all ${rs.length} runs`:'Claude, middle run'}</text>`}
   svg.innerHTML=s});
  box.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),k=Math.max(0,Math.min(b.length-1,Math.floor((e.clientX-r.left)/r.width*b.length)));tip.show((k+.5)/b.length*r.width,e.clientY-r.top,`${b[k]} of ${c.control.length} random runs\n${pct(lo+k*STEP)} to ${pct(lo+(k+1)*STEP)}`)});
  box.addEventListener('pointerleave',()=>tip.hide())});
@@ -146,6 +148,7 @@ $('lines').innerHTML=D.coins.map(c=>`<div class="panel"><h3>${nm(c.coin)}</h3><d
 const part=(who,t)=>{const tot=t.kept+t.rejected+t.passed;if(!tot)return'';const p=[['kept','--kept'],['rejected','--down'],['passed','--pass']];
  return `<div class="row"><b><span>${who}</span><span>${tot.toLocaleString('en-GB')} reviews</span></b><div class="bar split">${p.map(([k,c])=>t[k]?`<i style="background:var(${c});flex:${t[k]} 0 0"></i>`:'').join('')}</div><small>${t.kept.toLocaleString('en-GB')} kept, ${t.rejected.toLocaleString('en-GB')} turned down, ${t.passed.toLocaleString('en-GB')} passed</small></div>`};
 $('tally').innerHTML=part('Random',D.tallies.random)+part('Claude',D.tallies.claude);
+if(hasClaude)$('count').textContent=D.suggestions.length>6?`All ${D.suggestions.length}, in order. Scroll to read them.`:'';
 if(hasClaude)$('quotes').innerHTML=D.suggestions.map(s=>`<blockquote><p>${esc(plain(s.text))}</p><p>${nm(s.coin)}, run ${s.run}, week ${s.week}. ${s.kept?'Kept':'Turned down'}. ${esc(s.verdict)}</p></blockquote>`).join('')||'<p>Nothing in this run.</p>';
 
 // 4. The tweet's setup
