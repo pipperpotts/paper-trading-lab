@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper trading lab</title>
+<meta name="claude:search" content="A results dashboard for a fake-money crypto trading experiment. It compares an AI reviewer's scores on three coins with 200 blind random runs, and shows fake money over time, what the AI suggested and how a viral tweet's trading setup did. Dark blue title band, white chart panels, magenta for the AI.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--band:light-dark(#0b1f4b,#0b1738);--on:#fff;--on2:#c4d0ee;
+--bg:light-dark(#fff,#070f26);--panel:light-dark(#fff,#0f1d40);--line:light-dark(#d8deeb,#263762);
+--ink:light-dark(#0b1633,#eef2fc);--ink2:light-dark(#4d5a7a,#a9b6d8);
+--claude:light-dark(#e0115f,#f0437f);--hold:light-dark(#2f63d6,#4f86ee);--luck:light-dark(#a9b5cf,#51639a);
+--kept:var(--ink);--down:color-mix(in oklab,var(--ink) 50%,var(--bg));--pass:color-mix(in oklab,var(--ink) 18%,var(--bg))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.025em}
+h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.015em}h3{font-size:20px}
+p{margin:0;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+header{background:var(--band);color:var(--on);padding-bottom:132px!important}
+header p{color:var(--on2);font-size:18px;margin-top:14px}header p:last-child{font-size:15px}
+.in{display:block}
+#coins{margin-top:-104px;padding-top:0}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.panel p{color:var(--ink2);font-size:15px;margin-top:4px}
+svg{display:block;width:100%;overflow:visible}svg text{font:13px "Red Hat Text",system-ui,sans-serif;fill:var(--ink2);font-variant-numeric:tabular-nums}
+svg .strong{fill:var(--ink);font-weight:700}
+.chart{position:relative;margin-top:14px}
+.tip{position:absolute;top:0;left:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:6px 9px;border-radius:6px;white-space:pre;z-index:2}
+.tip[hidden]{display:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--ink2);margin:16px auto 0;padding:0;list-style:none}
+.key li{display:flex;align-items:center;gap:8px}.key i{width:16px;height:10px;border-radius:2px;flex:none}.key .ln{height:3px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(28px,5vw,72px);align-items:start}
+section{border-top:1px solid var(--line)}#coins,#details{border:0}
+section h2+p{margin-top:10px;color:var(--ink2)}
+.row{margin-top:20px}.row b{display:flex;justify-content:space-between;gap:12px;font-weight:700}.row small{color:var(--ink2);font-size:14px}
+.bar{height:20px;margin:6px 0 4px;display:flex;gap:2px}.bar i{border-radius:0 4px 4px 0;min-width:2px}.split{height:28px}.split i{border-radius:4px}
+blockquote{margin:20px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}blockquote p:last-child{color:var(--ink2);font-size:15px;margin-top:6px}
+details{border:1px solid var(--line);border-radius:10px;padding:0 20px}summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:44px}
+:focus-visible{outline:3px solid var(--claude);outline-offset:3px}
+.scroll{overflow-x:auto;padding-bottom:20px}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:9px 14px 9px 0;border-top:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}thead th{border:0;color:var(--ink2);font-weight:500}
+footer{color:var(--ink2);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><h1 id="headline"></h1><p id="summary"></p><p id="meta"></p></header>
+
+<div class="band" id="coins">
+  <div class="three" id="hist"></div>
+  <ul class="key"><li><i style="background:var(--luck)"></i><span id="kluck"></span></li><li id="kclaude"><i style="background:var(--claude)"></i>Claude's runs</li></ul>
+</div>
+
+<section class="band"><div class="in">
+  <h2>$1,000 of fake money, over the final test</h2>
+  <p>This is the last stretch of prices, which no reviewer or judge ever saw. <span id="fell"></span></p>
+  <div class="three" id="lines" style="margin-top:20px"></div>
+  <ul class="key"><li><i style="background:var(--luck);opacity:.55"></i>Middle half of random runs</li><li><i class="ln" style="background:var(--hold)"></i>Buy and hold</li><li id="kclaude2"><i class="ln" style="background:var(--claude)"></i>Claude's middle run</li></ul>
+</div></section>
+
+<section class="band"><div class="two">
+  <div>
+    <h2>What the weekly reviews led to</h2>
+    <p>A change is kept only if it does better on the following week's prices. The random reviewer has to suggest something every time. Claude may pass.</p>
+    <div id="tally"></div>
+    <ul class="key"><li><i style="background:var(--kept)"></i>Kept</li><li><i style="background:var(--down)"></i>Turned down by the judge</li><li><i style="background:var(--pass)"></i>Passed, no suggestion</li></ul>
+  </div>
+  <div id="said"><h2>What Claude suggested</h2><div id="quotes"></div></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>The tweet's setup against the same Bitcoin prices</h2>
+  <p>The post that started this claimed $94 became $5,180 overnight. Here is $1,000 after <span id="span"></span>, with fees and slippage charged on every trade.</p>
+  <div id="tweet"></div>
+</div></section>
+
+<div class="band" id="details"><details><summary>All the numbers</summary><div class="scroll"><table><thead><tr><th>Return on the final test</th><th>Starting rules</th><th>Random, worst</th><th>Random, middle</th><th>Random, best</th><th>Buy and hold</th><th>Claude, middle</th><th>Claude beats</th></tr></thead><tbody id="table"></tbody></table></div></details>
+<footer style="margin-top:24px">Fake money only. Real public hourly prices from Binance. Nothing here connects to an exchange account, and none of it is financial advice.</footer></div>
+
+<script>
+{
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pct=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1)+'%',usd=n=>'$'+Math.round(n).toLocaleString('en-GB');
+const mid=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor((s.length-1)/2)]};
+const day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const name={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana'},nm=c=>esc(name[c]||c);
+const LABEL={lookbackBars:'Lookback',entryThresholdPct:'Entry threshold',stopPct:'Stop-loss',takeProfitPct:'Profit target',cooldownBars:'Cooldown',maxHoldBars:'Longest hold'};
+const plain=s=>s.replace(/^(\w+) (\S+) -> (\S+): /,(m,k,a,b)=>{const v=n=>n==='null'?'none':k.endsWith('Pct')?+(n*100).toFixed(2)+'%':n+' bars';return LABEL[k]?`${LABEL[k]} from ${v(a)} to ${v(b)}. `:m});
+const hasClaude=D.reviews>0;
+$('headline').textContent=D.headline;$('summary').textContent=D.summary;
+const days=[D.coins[0].curve.time[0],D.coins[0].curve.time.at(-1)];
+$('meta').textContent=`Run on ${new Date(D.ranOn).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}. Final test: ${day(days[0])} to ${day(days[1])}.`+(hasClaude?` ${D.model}, ${D.reviews} reviews, $${D.spentUsd.toFixed(2)} spent.`:'');
+$('kluck').textContent=`Random runs, ${D.coins[0].control.length} per coin`;$('span').textContent=`${D.days} days`;
+if(D.coins.every(c=>c.hold<-10))$('fell').textContent='Every coin fell hard, and the rules can bet on falling prices, so beating buy and hold here says little.';
+if(!hasClaude)for(const i of['kclaude','kclaude2','said'])$(i).remove();
+
+// One tooltip per chart, kept inside its panel.
+const tipFor=box=>{const t=document.createElement('div');t.className='tip';t.hidden=true;box.append(t);return{show(x,y,s,beside){t.textContent=s;t.hidden=false;t.style.transform=`translate(${beside?(x+14+t.offsetWidth>box.clientWidth?Math.max(0,x-14-t.offsetWidth):x+14):Math.max(0,Math.min(box.clientWidth-t.offsetWidth,x-t.offsetWidth/2))}px,${beside?y:Math.max(0,y-t.offsetHeight-8)}px)`},hide(){t.hidden=true}}};
+const watch=(svg,draw)=>{const ro=new ResizeObserver(draw);ro.observe(svg)};
+
+// 1. How far luck gets you: same scale on every panel
+const STEP=2,all=D.coins.flatMap(c=>[...c.control,...c.claude.map(r=>r.ret)]);
+const lo=Math.floor(Math.min(...all)/STEP)*STEP,hi=Math.ceil((Math.max(...all)+.01)/STEP)*STEP;
+const bins=c=>{const b=Array((hi-lo)/STEP).fill(0);for(const v of c.control)b[Math.floor((v-lo)/STEP)]++;return b};
+const top1=Math.max(...D.coins.flatMap(bins));
+$('hist').innerHTML=D.coins.map(c=>{const m=hasClaude&&c.claude.length?mid(c.claude.map(r=>r.ret)):null;
+ const beats=m===null?0:c.claude.find(r=>r.ret===m).beats;
+ return `<div class="panel"><h3>${nm(c.coin)}</h3><p>${m===null?`Typical luck made ${pct(c.random.median)}, the best run ${pct(c.random.max)}.`:`Claude's middle run made ${pct(m)}, better than ${Math.round(beats)}% of random runs.`}</p><div class="chart"><svg height="226" role="img" aria-label="${nm(c.coin)}: spread of random runs from ${pct(c.random.min)} to ${pct(c.random.max)}${m===null?'':`, Claude at ${pct(m)}`}"></svg></div></div>`}).join('');
+[...$('hist').querySelectorAll('.chart')].forEach((box,i)=>{const c=D.coins[i],svg=box.firstElementChild,tip=tipFor(box),b=bins(c);
+ watch(svg,()=>{const W=svg.clientWidth,T=34,B=196,x=v=>(v-lo)/(hi-lo)*W,w=W/b.length;let s='';
+  b.forEach((n,k)=>{const h=n/top1*(B-T),y=B-h,bw=Math.max(1,w-2);if(n)s+=`<path d="M${k*w+1} ${B}V${y+Math.min(3,h)}q0 ${-Math.min(3,h)} ${Math.min(3,bw/2)} ${-Math.min(3,h)}h${Math.max(0,bw-2*Math.min(3,bw/2))}q${Math.min(3,bw/2)} 0 ${Math.min(3,bw/2)} ${Math.min(3,h)}V${B}z" fill="var(--luck)"/>`});
+  s+=`<path d="M0 ${B+.5}H${W}" stroke="var(--line)"/>`;
+  for(let v=Math.ceil(lo/10)*10;v<=hi;v+=10)s+=`<text x="${x(v)}" y="${B+19}" text-anchor="${x(v)<14?'start':x(v)>W-14?'end':'middle'}">${v?pct(v).replace('.0',''):'0%'}</text>`;
+  if(c.claude.length){const rs=c.claude.map(r=>r.ret),m=mid(rs),same=rs.every(r=>Math.abs(r-m)<.005),px=x(m);
+   for(const r of rs)s+=`<path d="M${x(r)} ${B}V${T-8}" stroke="var(--claude)" stroke-width="2"/><circle cx="${x(r)}" cy="${T-8}" r="5" fill="var(--claude)" stroke="var(--panel)" stroke-width="2"/>`;
+   const right=px<W*.55;s+=`<text class="strong" x="${px+(right?10:-10)}" y="${T-4}" text-anchor="${right?'start':'end'}">${same?`Claude, all ${rs.length} runs`:'Claude, middle run'}</text>`}
+  svg.innerHTML=s});
+ box.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),k=Math.max(0,Math.min(b.length-1,Math.floor((e.clientX-r.left)/r.width*b.length)));tip.show((k+.5)/b.length*r.width,e.clientY-r.top,`${b[k]} of ${c.control.length} random runs\n${pct(lo+k*STEP)} to ${pct(lo+(k+1)*STEP)}`)});
+ box.addEventListener('pointerleave',()=>tip.hide())});
+
+// 2. Money over time, one shared scale
+const vals=D.coins.flatMap(c=>[...c.curve.low,...c.curve.high,...c.curve.hold,...(c.curve.claude||[])]);
+const y0=Math.floor(Math.min(...vals)/200)*200,y1=Math.ceil(Math.max(...vals)/200)*200;
+$('lines').innerHTML=D.coins.map(c=>`<div class="panel"><h3>${nm(c.coin)}</h3><div class="chart"><svg height="240" role="img" aria-label="${nm(c.coin)}: buy and hold ends at ${usd(c.curve.hold.at(-1))}${c.curve.claude?`, Claude at ${usd(c.curve.claude.at(-1))}`:''}"></svg></div></div>`).join('');
+[...$('lines').querySelectorAll('.chart')].forEach((box,i)=>{const c=D.coins[i].curve,svg=box.firstElementChild,tip=tipFor(box),n=c.time.length,L=46,T=8,B=208;let W=0;
+ const x=k=>L+k/(n-1)*(W-L-4),y=v=>B-(v-y0)/(y1-y0)*(B-T),path=a=>a.map((v,k)=>(k?'L':'M')+x(k).toFixed(1)+' '+y(v).toFixed(1)).join('');
+ const draw=at=>{let s='';
+  for(let v=y0;v<=y1;v+=200)s+=`<path d="M${L} ${y(v)}H${W}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${usd(v)}</text>`;
+  s+=`<text x="${L}" y="${B+22}">${day(c.time[0])}</text><text x="${W}" y="${B+22}" text-anchor="end">${day(c.time[n-1])}</text>`;
+  s+=`<path d="${path(c.high)}${[...c.low].map((v,k)=>[v,k]).reverse().map(([v,k])=>'L'+x(k).toFixed(1)+' '+y(v).toFixed(1)).join('')}Z" fill="var(--luck)" opacity=".55"/>`;
+  const ends=[[c.hold,'--hold']];if(c.claude)ends.push([c.claude,'--claude']);
+  for(const[a,col]of ends)s+=`<path d="${path(a)}" fill="none" stroke="var(${col})" stroke-width="2" stroke-linejoin="round"/>`;
+  if(at!=null){s+=`<path d="M${x(at)} ${T}V${B}" stroke="var(--ink2)"/>`;for(const[a,col]of ends)s+=`<circle cx="${x(at)}" cy="${y(a[at])}" r="5" fill="var(${col})" stroke="var(--panel)" stroke-width="2"/>`}
+  svg.innerHTML=s};
+ watch(svg,()=>{W=svg.clientWidth;draw()});
+ box.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),k=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-L)/(W-L-4)*(n-1))));draw(k);tip.show(x(k),T,`${day(c.time[k])}\n`+(c.claude?`Claude ${usd(c.claude[k])}\n`:'')+`Buy and hold ${usd(c.hold[k])}\nRandom ${usd(c.low[k])} to ${usd(c.high[k])}`,true)});
+ box.addEventListener('pointerleave',()=>{draw();tip.hide()})});
+
+// 3. What the reviews led to
+const part=(who,t)=>{const tot=t.kept+t.rejected+t.passed;if(!tot)return'';const p=[['kept','--kept'],['rejected','--down'],['passed','--pass']];
+ return `<div class="row"><b><span>${who}</span><span>${tot.toLocaleString('en-GB')} reviews</span></b><div class="bar split">${p.map(([k,c])=>t[k]?`<i style="background:var(${c});flex:${t[k]} 0 0"></i>`:'').join('')}</div><small>${t.kept.toLocaleString('en-GB')} kept, ${t.rejected.toLocaleString('en-GB')} turned down, ${t.passed.toLocaleString('en-GB')} passed</small></div>`};
+$('tally').innerHTML=part('Random',D.tallies.random)+part('Claude',D.tallies.claude);
+if(hasClaude)$('quotes').innerHTML=D.suggestions.map(s=>`<blockquote><p>${esc(plain(s.text))}</p><p>${nm(s.coin)}, run ${s.run}, week ${s.week}. ${s.kept?'Kept':'Turned down'}. ${esc(s.verdict)}</p></blockquote>`).join('')||'<p>Nothing in this run.</p>';
+
+// 4. The tweet's setup
+const most=Math.max(1000,...D.tweet.map(t=>t.end));
+$('tweet').innerHTML=D.tweet.map((t,i)=>`<div class="row"><b><span>${esc(t.name)}</span><span>${usd(t.end)}</span></b><div class="bar"><i style="width:${t.end/most*100}%;background:var(${i?'--pass':'--kept'})"></i></div><small>${esc(t.note)}</small></div>`).join('');
+
+$('table').innerHTML=D.coins.map(c=>{const m=c.claude.length?mid(c.claude.map(r=>r.ret)):null;return `<tr><td>${nm(c.coin)}</td>${[c.start,c.random.min,c.random.median,c.random.max,c.hold].map(v=>`<td>${pct(v)}</td>`).join('')}<td>${m===null?'Not run':pct(m)}</td><td>${m===null?'Not run':Math.round(c.claude.find(r=>r.ret===m).beats)+'% of random'}</td></tr>`}).join('');
+}
+</script>
+</body>
+</html>

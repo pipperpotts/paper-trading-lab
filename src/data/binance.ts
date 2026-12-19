@@ -60,11 +60,11 @@ export async function fetchCandles(symbol: string, interval: string, startTime: 
 }
 
 /** Same as fetchCandles but cached under data/cache, so repeat runs use identical data. */
-export async function loadCandles(symbol: string, interval: string, days: number, cacheDir = "data/cache"): Promise<Candle[]> {
+export async function loadCandles(symbol: string, interval: string, days: number, now = Date.now(), cacheDir = "data/cache"): Promise<Candle[]> {
   const step = INTERVAL_MS[interval];
   if (!step) throw new Error(`Unsupported interval ${interval}`);
   // Snap to whole days so the cache key is stable within a day.
-  const end = Math.floor(Date.now() / 86_400_000) * 86_400_000;
+  const end = Math.floor(now / 86_400_000) * 86_400_000;
   const start = end - days * 86_400_000;
   const file = join(cacheDir, `${symbol}-${interval}-${start}-${end}.json`);
   try {

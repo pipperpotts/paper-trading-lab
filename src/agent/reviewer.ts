@@ -28,7 +28,8 @@ export interface PastSuggestion {
 }
 
 export interface Proposal {
-  settings: Settings;
+  /** Null means leave the settings alone; the reason is still logged. */
+  settings: Settings | null;
   reason: string;
 }
 
@@ -38,8 +39,7 @@ export interface Proposal {
  */
 export interface Reviewer {
   readonly name: string;
-  /** Returns null to leave the settings alone. */
-  propose(input: ReviewInput): Promise<Proposal | null>;
+  propose(input: ReviewInput): Promise<Proposal>;
 }
 
 /** The only settings a reviewer may change. Shared, so random and Claude get the same freedom. */
@@ -54,7 +54,7 @@ export class RandomReviewer implements Reviewer {
     this.rand = seededRandom(seed);
   }
 
-  async propose({ settings }: ReviewInput): Promise<Proposal> {
+  async propose({ settings }: ReviewInput): Promise<Proposal & { settings: Settings }> {
     const key = TUNABLE[Math.floor(this.rand() * TUNABLE.length)]!;
     const lim = LIMITS[key];
     const base = settings[key] ?? lim.min;

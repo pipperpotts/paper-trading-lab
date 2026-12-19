@@ -23,7 +23,7 @@ test("the random reviewer only proposes settings inside the limits", async () =>
   const reviewer = new RandomReviewer(5);
   let s = DEFAULT_SETTINGS;
   for (let i = 0; i < 200; i++) {
-    s = (await reviewer.propose({ settings: s, stats: {} as never, trades: [], market: {} as never, history: [] }))!.settings;
+    s = (await reviewer.propose({ settings: s, stats: {} as never, trades: [], market: {} as never, history: [] })).settings;
     assert.deepEqual(validateSettings(s), []);
   }
 });

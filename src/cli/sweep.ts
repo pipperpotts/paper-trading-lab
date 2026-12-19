@@ -26,6 +26,7 @@ const model = process.env.REVIEW_MODEL || DEFAULT_MODEL;
 const opts = { windowBars: 168, holdoutFraction: 0.3 };
 const f = (n: number) => n.toFixed(2).padStart(8);
 
+const startedAt = new Date().toISOString();
 const markets: { symbol: string; candles: Candle[] }[] = [];
 for (const symbol of String(values.symbols).split(",")) {
   markets.push({ symbol, candles: (await candlesFrom({ ...values, symbol })).candles });
@@ -106,6 +107,6 @@ async function sweep(): Promise<void> {
   if (budget) console.log(`\nSpent $${budget.spentUsd.toFixed(4)} on ${budget.calls} calls (cap $${budget.capUsd}).`);
   await mkdir("runs", { recursive: true });
   const file = `runs/sweep-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
-  await writeFile(file, JSON.stringify({ model: budget ? model : null, opts, spentUsd: budget?.spentUsd ?? 0, markets: report }, null, 2));
+  await writeFile(file, JSON.stringify({ startedAt, interval: values.interval, days: num(values.days, "days"), model: budget ? model : null, opts, spentUsd: budget?.spentUsd ?? 0, markets: report }, null, 2));
   console.log(`\nFull log: ${file}`);
 }

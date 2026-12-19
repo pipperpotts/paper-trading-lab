@@ -33,6 +33,8 @@ export interface EvolveResult {
   holdout: { start: Stats; evolved: Stats; buyAndHold: Stats };
 }
 
+export const NOTHING_TO_JUDGE = "Nothing to judge";
+
 export function summariseMarket(window: readonly Candle[]): MarketSummary {
   const first = window[0]!;
   const last = window[window.length - 1]!;
@@ -79,8 +81,8 @@ export async function evolve(
       market: summariseMarket(candles.slice(...reviewed)),
       history: [...history],
     });
-    if (!proposal) {
-      steps.push({ window: w, reviewed, judged, proposal: "No change suggested", accepted: false, verdict: "Nothing to judge" });
+    if (!proposal.settings) {
+      steps.push({ window: w, reviewed, judged, proposal: proposal.reason, accepted: false, verdict: NOTHING_TO_JUDGE });
       continue;
     }
     const verdict = judgeChange(current, proposal.settings, candles.slice(...judged), costs, rules);

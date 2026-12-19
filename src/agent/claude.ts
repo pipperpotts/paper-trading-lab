@@ -76,7 +76,7 @@ export class ClaudeReviewer implements Reviewer {
     this.name = model;
   }
 
-  async propose(input: ReviewInput): Promise<Proposal | null> {
+  async propose(input: ReviewInput): Promise<Proposal> {
     const request = buildRequest(this.model, input);
     // One token per character is far more than any real prompt uses, so this is a true ceiling.
     const promptChars = JSON.stringify(request).length;
@@ -95,9 +95,9 @@ export class ClaudeReviewer implements Reviewer {
     const answer = response.stop_reason === "end_turn" ? readAnswer(response) : null;
     if (!answer) {
       this.failedReplies += 1;
-      return null;
+      return { settings: null, reason: `No usable reply (${response.stop_reason})` };
     }
-    if (answer.setting === "no_change") return null;
+    if (answer.setting === "no_change") return { settings: null, reason: `No change: ${answer.reason}` };
     // The judge checks the limits (including null where it isn't allowed) and rejects bad values.
     return {
       settings: { ...input.settings, [answer.setting]: answer.value },

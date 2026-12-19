@@ -13,7 +13,8 @@
     "test": "node --test \"src/**/*.test.ts\"",
     "backtest": "node src/cli/backtest.ts",
     "evolve": "node src/cli/evolve.ts",
-    "sweep": "node --env-file-if-exists=.env src/cli/sweep.ts"
+    "sweep": "node --env-file-if-exists=.env src/cli/sweep.ts",
+    "dashboard": "node src/cli/dashboard.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

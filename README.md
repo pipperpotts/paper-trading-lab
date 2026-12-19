@@ -30,6 +30,12 @@ With daily reviews the judge rejected all 125 proposed changes, because no windo
 
 Pick the best run and blind luck looks like a 22% win. That spread is the bar an AI reviewer has to clear. Prices fell hard in this period and the rules can bet on falls, so beating buy-and-hold here says little.
 
+### First Claude run (19 Dec 2026, Haiku 5.5, 5 runs on 3 coins, $0.09)
+
+Claude passed on 253 of 255 reviews. It made two suggestions and the judge turned both down, so every Claude score is just the starting rules: better than 33% of random runs on BTC, 36% on ETH and 67% on SOL.
+
+This doesn't show whether Claude's ideas are any good. The prompt told it to pass when evidence was thin, while the random reviewer must suggest something every week. The next test has to make both play by the same rule. This run also didn't log Claude's reasons for passing; later runs do.
+
 ## Run it
 
 Needs Node 24 or later.
@@ -42,6 +48,7 @@ npm run evolve -- --seed 1             # review loop with the random reviewer
 npm run sweep                          # 200 random runs per coin (free)
 npm run sweep -- --claude-runs 5 --estimate      # price a Claude run (free)
 npm run sweep -- --claude-runs 5 --max-cost 1    # PAID, with a hard cap in US dollars
+npm run dashboard                      # results page from the latest sweep: runs/dashboard.html
 npm run backtest -- --synthetic        # offline, on a random walk with no edge
 ```
 

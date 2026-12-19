@@ -42,19 +42,19 @@ test("a suggestion changes one setting and its cost is recorded", async () => {
   const { client } = fakeClient({ setting: "stopPct", value: 0.02, reason: "Stops too tight." });
   const budget = new Budget(1);
   const p = await new ClaudeReviewer(client, budget).propose(input);
-  assert.deepEqual(p!.settings, { ...DEFAULT_SETTINGS, stopPct: 0.02 });
+  assert.deepEqual(p.settings, { ...DEFAULT_SETTINGS, stopPct: 0.02 });
   assert.equal(budget.calls, 1);
   assert.ok(Math.abs(budget.spentUsd - (1000 * 0.1 + 400 * 0.5) / 1e6) < 1e-12);
 });
 
 test("no_change, refusals, cut-off and unreadable replies all leave the settings alone", async () => {
   const none = new ClaudeReviewer(fakeClient({ setting: "no_change", value: null, reason: "Thin." }).client, new Budget(1));
-  assert.equal(await none.propose(input), null);
+  assert.deepEqual(await none.propose(input), { settings: null, reason: "No change: Thin." });
   assert.equal(none.failedReplies, 0);
   const good = { setting: "stopPct", value: 0.02, reason: "x" };
   for (const fake of [fakeClient(good, "refusal"), fakeClient(good, "max_tokens"), fakeClient("not json"), fakeClient({ setting: "leverage", value: 20, reason: "x" })]) {
     const r = new ClaudeReviewer(fake.client, new Budget(1));
-    assert.equal(await r.propose(input), null);
+    assert.equal((await r.propose(input)).settings, null);
     assert.equal(r.failedReplies, 1);
   }
 });
@@ -63,7 +63,7 @@ test("out-of-range and wrongly null values reach the judge and fail validation",
   for (const value of [5, null]) {
     const { client } = fakeClient({ setting: "stopPct", value, reason: "x" });
     const p = await new ClaudeReviewer(client, new Budget(1)).propose(input);
-    assert.equal(validateSettings(p!.settings).length, 1);
+    assert.equal(validateSettings(p.settings!).length, 1);
   }
 });
 
@@ -112,7 +112,7 @@ test("the loop passes earlier verdicts on and copes with no change", async () =>
       name: "alternating",
       propose: async (i) => {
         lengths.push(i.history.length);
-        return lengths.length % 2 ? { settings: { ...i.settings, stopPct: 9 }, reason: "bad" } : null;
+        return lengths.length % 2 ? { settings: { ...i.settings, stopPct: 9 }, reason: "bad" } : { settings: null, reason: "pass" };
       },
     },
     DEFAULT_COSTS,

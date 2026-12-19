@@ -1,6 +1,6 @@
 # Paper Trading Lab
 
-A local learning lab: real public crypto prices, fake money, a rule engine, and a reviewer (random now, Claude later) that proposes rule changes which an out-of-sample judge accepts or rejects. Node 24 + TypeScript (run directly, no build). Portfolio piece. Started 19 Dec 2026.
+A local learning lab: real public crypto prices, fake money, a rule engine, and a reviewer (random or Claude) that proposes rule changes which an out-of-sample judge accepts or rejects. Node 24 + TypeScript (run directly, no build). Portfolio piece. Started 19 Dec 2026.
 
 ## Before you change anything
 
@@ -10,7 +10,7 @@ A local learning lab: real public crypto prices, fake money, a rule engine, and 
 - **Never let a decision see the holdout.** `evolve.ts` keeps the last part of the data back for the final score; `evolve.test.ts` checks this.
 - **`.env`:** `ANTHROPIC_API_KEY` and optional `REVIEW_MODEL`, used only by `npm run sweep`. Keys go in `.env`, never `.env.example` (that file is in git).
 - **`npm run sweep -- --claude-runs N` spends real money.** Run `--estimate` first (free), then ask the owner, every time. `--max-cost` is a hard cap in US dollars.
-- **Work on a branch.** Merging to `main` deploys nothing; there is no hosting.
+- **Work on a branch.** GitHub: pipperpotts/paper-trading-lab. Merging to `main` deploys nothing; there is no hosting.
 
 ## Checks
 
@@ -43,8 +43,9 @@ No `build`: Node runs the TypeScript directly (type stripping), so there is noth
 | `src/evolve.ts` | The review loop and the holdout score |
 | `src/agent/` | Reviewer interface, random reviewer (the control), Claude reviewer, spending cap |
 | `src/sweep.ts` | Spread and percentile sums for the eval |
+| `src/dashboard/` | Builds the results page from a sweep log; refuses a log its data can't reproduce |
 | `src/data/` | Binance public candles (cached) and a seeded random walk |
-| `src/cli/` | `backtest`, `evolve` and `sweep` (the eval) commands |
+| `src/cli/` | `backtest`, `evolve`, `sweep` (the eval) and `dashboard` commands |
 | `docs/` | Plan and ADRs |
 
 ## Status
