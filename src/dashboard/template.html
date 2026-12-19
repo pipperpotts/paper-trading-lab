@@ -66,7 +66,7 @@ footer{color:var(--ink2);font-size:14px}
 <section class="band"><div class="two">
   <div>
     <h2>What the weekly reviews led to</h2>
-    <p>A change is kept only if it does better on the following week's prices. The random reviewer has to suggest something every time. Claude may pass.</p>
+    <p>A change is kept only if it does better on the following week's prices. The random reviewer has to suggest something every time. <span id="pass"></span></p>
     <div id="tally"></div>
     <ul class="key"><li><i style="background:var(--kept)"></i>Kept</li><li><i style="background:var(--down)"></i>Turned down by the judge</li><li><i style="background:var(--pass)"></i>Passed, no suggestion</li></ul>
   </div>
@@ -89,14 +89,14 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const pct=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1)+'%',usd=n=>'$'+Math.round(n).toLocaleString('en-GB');
 const mid=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor((s.length-1)/2)]};
 const day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
-const name={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana'},nm=c=>esc(name[c]||c);
+const name={BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana',BNB:'BNB',XRP:'XRP',ADA:'Cardano',DOGE:'Dogecoin',AVAX:'Avalanche',LINK:'Chainlink',LTC:'Litecoin'},nm=c=>esc(name[c]||c);
 const LABEL={lookbackBars:'Lookback',entryThresholdPct:'Entry threshold',stopPct:'Stop-loss',takeProfitPct:'Profit target',cooldownBars:'Cooldown',maxHoldBars:'Longest hold'};
 const plain=s=>s.replace(/^(\w+) (\S+) -> (\S+): /,(m,k,a,b)=>{const v=n=>n==='null'?'none':k.endsWith('Pct')?+(n*100).toFixed(2)+'%':n+' bars';return LABEL[k]?`${LABEL[k]} from ${v(a)} to ${v(b)}. `:m});
 const hasClaude=D.reviews>0;
 $('headline').textContent=D.headline;$('summary').textContent=D.summary;
 const days=[D.coins[0].curve.time[0],D.coins[0].curve.time.at(-1)];
 $('meta').textContent=`Run on ${new Date(D.ranOn).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}. Final test: ${day(days[0])} to ${day(days[1])}.`+(hasClaude?` ${D.model}, ${D.reviews} reviews, $${D.spentUsd.toFixed(2)} spent.`:'');
-$('kluck').textContent=`Random runs, ${D.coins[0].control.length} per coin`;$('span').textContent=`${D.days} days`;
+$('kluck').textContent=`Random runs, ${D.coins[0].control.length} per coin`;if(hasClaude)$('pass').textContent=D.mustSuggest?'So did Claude in this run.':'Claude was allowed to pass.';$('span').textContent=`${D.days} days`;
 if(D.coins.every(c=>c.hold<-10))$('fell').textContent='Every coin fell hard, and the rules can bet on falling prices, so beating buy and hold here says little.';
 if(!hasClaude)for(const i of['kclaude','kclaude2','said'])$(i).remove();
 

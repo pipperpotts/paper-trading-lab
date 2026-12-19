@@ -32,7 +32,7 @@ Claude's list:
 
 | Task | Model | Depends on |
 |---|---|---|
-| Like-for-like eval: Claude must suggest a change every week, as random does. Use an older period for the final test, because this one has now been looked at | Opus (easy to fool yourself) | Cost OK |
+| Run the like-for-like eval (ADR 0002, built and priced, not run): likely $0.30 to $1.20, cap $2, about 9 minutes | Opus (easy to fool yourself) | Cost OK |
 | Live paper mode on a real-time public feed (still fake money) | Sonnet (routine build) | Everything above |
 
 Owner's list:
@@ -42,7 +42,15 @@ Owner's list:
 | Approve the like-for-like eval | Blocks the next Claude result |
 | Decide whether the repo goes public as a portfolio piece | Best after the like-for-like eval |
 
+Command for the like-for-like eval (PAID, ask first):
+
+```bash
+npm run sweep -- --must-suggest --end 2026-06-21 --claude-runs 5 --max-cost 2 \
+  --symbols BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT,ADAUSDT,DOGEUSDT,AVAXUSDT,LINKUSDT,LTCUSDT
+```
+
 ## Decisions
 
 - Fake money only; AI proposes settings only (ADR 0001).
+- The like-for-like test's coins, period and win rule were fixed before any result (ADR 0002).
 - Weekly review windows by default: daily windows on hourly data never have enough trades for the judge.

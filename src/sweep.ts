@@ -22,6 +22,17 @@ export function spread(values: readonly number[]): Spread {
   return { runs: values.length, min: at(0), q1: at(0.25), median: at(0.5), q3: at(0.75), max: at(1) };
 }
 
+/** Chance of at least this many heads in n fair coin tosses: how often luck alone would do as well. */
+export function chanceOfAtLeast(wins: number, n: number): number {
+  let total = 0;
+  let ways = 1;
+  for (let k = 0; k <= n; k++) {
+    if (k >= wins) total += ways;
+    ways = (ways * (n - k)) / (k + 1);
+  }
+  return total / 2 ** n;
+}
+
 /** Share of the control runs this value beats, 0 to 100. Ties count half. */
 export function percentileAgainst(control: readonly number[], value: number): number {
   if (!control.length) throw new Error("No control runs");

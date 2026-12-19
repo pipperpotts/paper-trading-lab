@@ -15,7 +15,7 @@ const log = JSON.parse(await readFile(file, "utf8")) as SweepLog;
 // The first logs had no start time, but the file name carries the day.
 const day = log.startedAt?.slice(0, 10) ?? /(\d{4}-\d{2}-\d{2})T/.exec(basename(file))?.[1];
 if (!day) throw new Error(`Can't tell which day ${file} was run`);
-const data = await buildDashboard(log, day, (symbol) => loadCandles(symbol, log.interval ?? "1h", log.days ?? 180, Date.parse(day)));
+const data = await buildDashboard(log, day, (symbol) => loadCandles(symbol, log.interval ?? "1h", log.days ?? 180, Date.parse(log.dataEnd ?? day)));
 const template = await readFile(new URL("../dashboard/template.html", import.meta.url), "utf8");
 await writeFile("runs/dashboard.html", render(template, data));
 console.log(`${data.headline}. ${data.summary}\n\nDashboard: runs/dashboard.html (from ${file})`);

@@ -2,12 +2,14 @@ import { RandomReviewer } from "../agent/reviewer.ts";
 import { buyAndHold, runBacktest, type Stats } from "../backtest.ts";
 import { evolve, NOTHING_TO_JUDGE, type EvolveOptions, type EvolveResult, type Step } from "../evolve.ts";
 import { DEFAULT_SETTINGS, TWEET_SETTINGS, type Settings } from "../strategy.ts";
-import { percentileAgainst, quantile, spread, type Spread } from "../sweep.ts";
+import { chanceOfAtLeast, percentileAgainst, quantile, spread, type Spread } from "../sweep.ts";
 import { DEFAULT_COSTS, type Candle } from "../types.ts";
 
 /** The log written by npm run sweep. */
 export interface SweepLog {
   startedAt?: string;
+  dataEnd?: string;
+  mustSuggest?: boolean;
   interval?: string;
   days?: number;
   model: string | null;
@@ -41,6 +43,7 @@ export interface DashboardData {
   model: string | null;
   spentUsd: number;
   reviews: number;
+  mustSuggest: boolean;
   coins: CoinView[];
   tallies: { random: Tally; claude: Tally };
   suggestions: { coin: string; run: number; week: number; text: string; verdict: string; kept: boolean }[];
@@ -68,10 +71,17 @@ export function finding(coins: readonly CoinView[], t: Tally): { headline: strin
       summary: `It suggested ${made} ${made === 1 ? "change" : "changes"} in ${reviews} reviews and the judge kept none, so its scores are simply the starting rules. This run can't say whether Claude's ideas are any good.`,
     };
   }
+  // The rule is fixed in docs/adr/0002: five in a hundred, whichever way it falls.
   const won = coins.filter((c) => c.claude.length && quantile(c.claude.map((r) => r.ret), 0.5) > c.random.median).length;
+  const reading =
+    chanceOfAtLeast(won, coins.length) <= 0.05
+      ? "That is more than luck would usually manage."
+      : chanceOfAtLeast(coins.length - won, coins.length) <= 0.05
+        ? "That is worse than luck would usually do."
+        : "Luck alone could easily do that.";
   return {
     headline: `Claude beat typical luck on ${won} of ${coins.length} coins`,
-    summary: `The judge kept ${t.kept} of Claude's ${made} suggestions. Typical luck means the middle one of the random runs on each coin.`,
+    summary: `${reading} The judge kept ${t.kept} of Claude's ${made} suggestions. Typical luck means the middle one of the random runs on each coin.`,
   };
 }
 
@@ -147,6 +157,7 @@ export async function buildDashboard(log: SweepLog, ranOn: string, candlesFor: (
     model: log.model,
     spentUsd: log.spentUsd,
     reviews: claudeSteps.length,
+    mustSuggest: log.mustSuggest ?? false,
     coins,
     tallies,
     suggestions,

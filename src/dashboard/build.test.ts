@@ -45,6 +45,11 @@ test("the headline follows the numbers", () => {
   assert.match(finding([], { kept: 0, rejected: 0, passed: 0 }).headline, /luck sets the bar/);
   const coin = (ret: number) => ({ claude: [{ ret, kept: 1, beats: 0 }], random: { median: 2 } }) as never;
   assert.equal(finding([coin(3), coin(1)], { kept: 2, rejected: 1, passed: 0 }).headline, "Claude beat typical luck on 1 of 2 coins");
+  const on = (wins: number) => finding(Array.from({ length: 10 }, (_, i) => coin(i < wins ? 3 : 1)), { kept: 1, rejected: 0, passed: 0 }).summary;
+  assert.match(on(9), /more than luck/);
+  assert.match(on(8), /Luck alone could/);
+  assert.match(on(2), /Luck alone could/);
+  assert.match(on(1), /worse than luck/);
 });
 
 test("tally splits kept, rejected and passed", () => {

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type Anthropic from "@anthropic-ai/sdk";
 import { Budget, costUsd } from "./budget.ts";
-import { buildPrompt, ClaudeReviewer } from "./claude.ts";
+import { buildPrompt, buildRequest, ClaudeReviewer } from "./claude.ts";
 import type { ReviewInput } from "./reviewer.ts";
 import { evolve } from "../evolve.ts";
 import { runBacktest } from "../backtest.ts";
@@ -57,6 +57,15 @@ test("no_change, refusals, cut-off and unreadable replies all leave the settings
     assert.equal((await r.propose(input)).settings, null);
     assert.equal(r.failedReplies, 1);
   }
+});
+
+test("when a suggestion is required, the request offers no way to pass", async () => {
+  const strict = JSON.stringify(buildRequest("claude-haiku-5-5", input, true));
+  assert.ok(!strict.includes("no_change") && strict.includes("must suggest"));
+  assert.ok(JSON.stringify(buildRequest("claude-haiku-5-5", input)).includes("no_change"));
+  const r = new ClaudeReviewer(fakeClient({ setting: "no_change", value: null, reason: "x" }).client, new Budget(1), undefined, true);
+  assert.equal((await r.propose(input)).settings, null);
+  assert.equal(r.failedReplies, 1);
 });
 
 test("out-of-range and wrongly null values reach the judge and fail validation", async () => {

@@ -14,14 +14,20 @@ const Answer = z.object({
   value: z.number().nullable(),
   reason: z.string(),
 });
+/** The like-for-like version: a change every time, as the random reviewer has to make. */
+const MustAnswer = Answer.extend({ setting: z.enum(TUNABLE) });
 
-const SYSTEM = `You review a simple momentum trading strategy that runs on simulated money, and suggest at most one settings change per review.
+const system = (mustSuggest: boolean) => `You review a simple momentum trading strategy that runs on simulated money, and suggest ${mustSuggest ? "exactly" : "at most"} one settings change per review.
 
 How the strategy works: at each bar's close it measures the price move over the last lookbackBars. If the move is bigger than entryThresholdPct it enters in the same direction at the next bar's open. It leaves at the stop (stopPct), at the take-profit (takeProfitPct), or after maxHoldBars. After a losing trade it waits cooldownBars. Every entry and exit pays a fee and slippage, about 0.13% of position value per round trip.
 
 How your suggestion is judged: it is tested against the current settings on the next window of data, which you cannot see. It is kept only if it returns at least 0.5 percentage points more, has at least 5 trades, and does not deepen the drawdown by more than 2 points. The final score comes from a later period nobody has looked at, so a change that only fits this window's noise will hurt.
 
-All settings ending in Pct, and all limits, are fractions: 0.01 means 1%. The value must be inside the limits. Use null only to remove the take-profit. If the evidence is too thin to support a change, answer no_change with a null value. Keep the reason to one or two sentences.`;
+All settings ending in Pct, and all limits, are fractions: 0.01 means 1%. The value must be inside the limits. Use null only to remove the take-profit. ${
+  mustSuggest
+    ? "You must suggest a change to one setting every time, even when the evidence is thin: pick the one most likely to help in later periods."
+    : "If the evidence is too thin to support a change, answer no_change with a null value."
+} Keep the reason to one or two sentences.`;
 
 const pct = (n: number) => Number((n * 100).toFixed(3));
 
@@ -51,12 +57,12 @@ export function buildPrompt(input: ReviewInput): string {
 }
 
 /** The request, shared by the real call and the free token count used for estimates. */
-export function buildRequest(model: string, input: ReviewInput) {
+export function buildRequest(model: string, input: ReviewInput, mustSuggest = false) {
   return {
     model,
-    system: SYSTEM,
+    system: system(mustSuggest),
     messages: [{ role: "user" as const, content: buildPrompt(input) }],
-    output_config: { effort: "medium" as const, format: zodOutputFormat(Answer) },
+    output_config: { effort: "medium" as const, format: zodOutputFormat(mustSuggest ? MustAnswer : Answer) },
   };
 }
 
@@ -67,17 +73,19 @@ export class ClaudeReviewer implements Reviewer {
   private readonly client: Pick<Anthropic, "messages">;
   private readonly model: string;
   private readonly budget: Budget;
+  private readonly mustSuggest: boolean;
 
-  constructor(client: Pick<Anthropic, "messages">, budget: Budget, model = DEFAULT_MODEL) {
+  constructor(client: Pick<Anthropic, "messages">, budget: Budget, model = DEFAULT_MODEL, mustSuggest = false) {
     costUsd(model, 0, 0); // Refuse unpriced models before anything is spent.
     this.client = client;
     this.budget = budget;
     this.model = model;
     this.name = model;
+    this.mustSuggest = mustSuggest;
   }
 
   async propose(input: ReviewInput): Promise<Proposal> {
-    const request = buildRequest(this.model, input);
+    const request = buildRequest(this.model, input, this.mustSuggest);
     // One token per character is far more than any real prompt uses, so this is a true ceiling.
     const promptChars = JSON.stringify(request).length;
     const worst = costUsd(this.model, promptChars, MAX_TOKENS);
@@ -92,7 +100,7 @@ export class ClaudeReviewer implements Reviewer {
       this.budget.settle(worst, actual);
     }
 
-    const answer = response.stop_reason === "end_turn" ? readAnswer(response) : null;
+    const answer = response.stop_reason === "end_turn" ? readAnswer(response, this.mustSuggest) : null;
     if (!answer) {
       this.failedReplies += 1;
       return { settings: null, reason: `No usable reply (${response.stop_reason})` };
@@ -106,11 +114,11 @@ export class ClaudeReviewer implements Reviewer {
   }
 }
 
-function readAnswer(response: Anthropic.Message): z.infer<typeof Answer> | null {
+function readAnswer(response: Anthropic.Message, mustSuggest: boolean): z.infer<typeof Answer> | null {
   const text = response.content.find((b) => b.type === "text")?.text;
   if (!text) return null;
   try {
-    return Answer.safeParse(JSON.parse(text)).data ?? null;
+    return (mustSuggest ? MustAnswer : Answer).safeParse(JSON.parse(text)).data ?? null;
   } catch {
     return null;
   }

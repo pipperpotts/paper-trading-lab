@@ -7,6 +7,8 @@ export const DATA_OPTIONS = {
   symbol: { type: "string", default: "BTCUSDT" },
   interval: { type: "string", default: "1h" },
   days: { type: "string", default: "180" },
+  /** Last day to include, YYYY-MM-DD, for testing on an older period. */
+  end: { type: "string" },
   synthetic: { type: "boolean", default: false },
   seed: { type: "string", default: "1" },
 } satisfies ParseArgsOptionsConfig;
@@ -22,6 +24,14 @@ export function num(v: unknown, name: string): number {
   return n;
 }
 
+/** The moment the data stops: the end of the --end day, or now. */
+export function endOf(end: unknown): number {
+  if (end === undefined) return Date.now();
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(String(end)) ? Date.parse(String(end)) : NaN;
+  if (Number.isNaN(day) || day + 86_400_000 > Date.now()) throw new Error("--end must be a past day, written YYYY-MM-DD");
+  return day + 86_400_000;
+}
+
 /** Real public candles, or with --synthetic a random walk with no edge (works offline). */
 export async function candlesFrom(values: Record<string, unknown>): Promise<{ candles: Candle[]; label: string }> {
   const days = num(values.days, "days");
@@ -31,6 +41,7 @@ export async function candlesFrom(values: Record<string, unknown>): Promise<{ ca
   }
   const symbol = String(values.symbol).toUpperCase();
   const interval = String(values.interval);
-  const candles = await loadCandles(symbol, interval, days);
-  return { candles, label: `${symbol} ${interval}, last ${days} days (${candles.length} bars)` };
+  const now = endOf(values.end);
+  const candles = await loadCandles(symbol, interval, days, now);
+  return { candles, label: `${symbol} ${interval}, ${days} days to ${new Date(now).toISOString().slice(0, 10)} (${candles.length} bars)` };
 }
