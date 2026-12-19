@@ -1,0 +1,41 @@
+# Paper Trading Lab
+
+Can an AI agent improve a trading strategy by reviewing its own losing trades? Social media says yes, overnight. This lab tests the idea honestly, with fake money.
+
+- **Real prices, fake money.** Hourly Bitcoin candles from Binance's public data (no account, no key). A paper ledger charges fees and slippage, handles leverage and liquidation, and always assumes the worst order of events inside a bar.
+- **The AI only proposes.** A plain rule engine trades. After each review window, a reviewer suggests one change to the settings. It never writes code or places orders.
+- **An honest judge.** A change survives only if it does better on the *next* window, which the reviewer hasn't seen, over enough trades, without a deeper drawdown.
+- **A holdout nobody touches.** The last 30% of the data is used once, at the end, to score the starting rules, the evolved rules and buy-and-hold.
+- **A control.** A random reviewer that nudges settings blindly. An AI reviewer has to beat it to show it adds anything.
+
+## First results (19 Dec 2026, BTCUSDT hourly, last 180 days, $1,000 start)
+
+| Rules | End | Notes |
+|---|---|---|
+| Default (3x leverage, 20% per trade) | $867 | 158 trades, $77 in fees |
+| The viral tweet's setup (12x, whole account, 0.26% stop) | $10 | Account blown; $479 in fees |
+| Buy and hold | $722 | Bitcoin fell over the period |
+
+With daily reviews the judge rejected all 125 proposed changes, because no window had enough trades to tell skill from luck. With weekly reviews, blind random nudges "improved" the holdout result by about 9% on one seed and changed nothing on another. Lucky runs look like learning.
+
+## Run it
+
+Needs Node 24 or later.
+
+```bash
+npm install
+npm run backtest                       # default vs tweet vs buy-and-hold
+npm run backtest -- --interval 15m --days 60
+npm run evolve -- --seed 1             # review loop with the random reviewer
+npm run backtest -- --synthetic        # offline, on a random walk with no edge
+```
+
+Runs are logged to `runs/`; downloaded candles are cached in `data/`.
+
+## Checks
+
+```bash
+npm run typecheck && npm run lint && npm test
+```
+
+Fake money only. Nothing here connects to an exchange account, and nothing here is financial advice.

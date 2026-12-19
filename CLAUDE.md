@@ -1,0 +1,50 @@
+# Paper Trading Lab
+
+A local learning lab: real public crypto prices, fake money, a rule engine, and a reviewer (random now, Claude later) that proposes rule changes which an out-of-sample judge accepts or rejects. Node 24 + TypeScript (run directly, no build). Portfolio piece. Started 19 Dec 2026.
+
+## Before you change anything
+
+- **Hard rules:** nothing live without asking, no spending without an OK, secrets stay out of chat, no deleting.
+- **Fake money only, for good.** Never add an exchange account, trading API key, wallet or order placement. Market data comes from Binance's public read-only mirror (`data-api.binance.vision`). See `docs/adr/0001-fake-money-only.md`.
+- **The AI only proposes settings.** It never writes code and never trades. Proposals outside `LIMITS` in `src/strategy.ts` are rejected, not clamped.
+- **Never let a decision see the holdout.** `evolve.ts` keeps the last part of the data back for the final score; `evolve.test.ts` checks this.
+- **`.env`:** only `ANTHROPIC_API_KEY` (for the Claude reviewer, not built yet). Running it costs money: estimate and ask first.
+- **Work on a branch.** Merging to `main` deploys nothing; there is no hosting.
+
+## Checks
+
+Run before calling a change done, and judge each by its exit code.
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+```
+
+No `build`: Node runs the TypeScript directly (type stripping), so there is nothing to build.
+
+`npm run backtest` and `npm run evolve` are safe to run (fake money, free public data, cached in `data/`), but they are tools, not checks.
+
+## Skills for this project
+
+- Before building something new: `search-first`.
+- The Claude reviewer: `claude-api` first (model ids, pricing, structured output), and `security-checklist`, because trade data goes into a prompt.
+- Before a big merge: `review-and-tidy`. End of a session: `handover`.
+
+## Where things live
+
+| Path | What |
+|---|---|
+| `src/ledger.ts` | Fake-money account: fees, slippage, leverage, liquidation, worst-case fills |
+| `src/strategy.ts` | Settings, hard limits, momentum signal, default and "tweet" presets |
+| `src/backtest.ts` | Runs settings over candles; buy-and-hold baseline; stats |
+| `src/judge.ts` | Accepts or rejects a change on unseen data |
+| `src/evolve.ts` | The review loop and the holdout score |
+| `src/agent/` | Reviewer interface and the random reviewer (the control) |
+| `src/data/` | Binance public candles (cached) and a seeded random walk |
+| `src/cli/` | `backtest` and `evolve` commands |
+| `docs/` | Plan and ADRs |
+
+## Status
+
+Start-here file: `docs/PLAN.md`.

@@ -1,0 +1,29 @@
+# Dependencies and builds
+node_modules/
+.next/
+dist/
+build/
+out/
+*.tsbuildinfo
+__pycache__/
+.venv/
+venv/
+
+# Secrets: never commit. Only .env.example (names, no values) goes in git.
+.env
+.env.*
+!.env.example
+
+# Machine and tool state
+.DS_Store
+.vercel
+supabase/.temp/
+
+# Local working files: recordings, exports, client material
+files/
+*.webm
+*.mp4
+
+# Cached market data and run output
+/data/
+/runs/
