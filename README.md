@@ -80,3 +80,9 @@ npm run typecheck && npm run lint && npm test
 ```
 
 Fake money only. Nothing here connects to an exchange account, and nothing here is financial advice.
+
+## About this repo's history
+
+This is a copy of a private repo. Personal planning notes were removed from its earlier commits before it was made public, so commit ids differ from the original. The code, the order of the commits and their dates are unchanged.
+
+Built with Claude Code.

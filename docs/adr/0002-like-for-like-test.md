@@ -23,6 +23,6 @@ Coins tend to move together, so ten coins are worth fewer than ten independent t
 
 ## Result (added after the run, 19 Dec 2026)
 
-Claude won 7 of 10, so **it can't be told from luck**. Luck alone gets 7 or more about 17% of the time. Run once, 850 reviews, $0.56, no failed replies. Claude's middle run still lost money on 6 of the 10 coins. The rule above was committed (33bee9f) before the run.
+Claude won 7 of 10, so **it can't be told from luck**. Luck alone gets 7 or more about 17% of the time. Run once, 850 reviews, $0.56, no failed replies. Claude's middle run still lost money on 6 of the 10 coins. The rule above was committed (055a913) before the run.
 
 Noticed afterwards, so not part of the test: the judge kept 27% of Claude's suggestions (227 of 850) and 21% of the random ones (7,071 of 34,000).

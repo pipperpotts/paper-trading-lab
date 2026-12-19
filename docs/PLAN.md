@@ -42,7 +42,6 @@ Owner's list:
 | Task | Depends on |
 |---|---|
 | Approve a repeat on another period (optional) | Blocks the next Claude result |
-| Decide whether the repo goes public as a portfolio piece | Nothing; the result is in |
 
 Command used for the like-for-like eval (PAID, ask first; change `--end` for a new period):
 
