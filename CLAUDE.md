@@ -8,7 +8,8 @@ A local learning lab: real public crypto prices, fake money, a rule engine, and 
 - **Fake money only, for good.** Never add an exchange account, trading API key, wallet or order placement. Market data comes from Binance's public read-only mirror (`data-api.binance.vision`). See `docs/adr/0001-fake-money-only.md`.
 - **The AI only proposes settings.** It never writes code and never trades. Proposals outside `LIMITS` in `src/strategy.ts` are rejected, not clamped.
 - **Never let a decision see the holdout.** `evolve.ts` keeps the last part of the data back for the final score; `evolve.test.ts` checks this.
-- **`.env`:** only `ANTHROPIC_API_KEY` (for the Claude reviewer, not built yet). Running it costs money: estimate and ask first.
+- **`.env`:** `ANTHROPIC_API_KEY` and optional `REVIEW_MODEL`, used only by `npm run sweep`. Keys go in `.env`, never `.env.example` (that file is in git).
+- **`npm run sweep -- --claude-runs N` spends real money.** Run `--estimate` first (free), then ask the owner, every time. `--max-cost` is a hard cap in US dollars.
 - **Work on a branch.** Merging to `main` deploys nothing; there is no hosting.
 
 ## Checks
@@ -23,7 +24,7 @@ npm test
 
 No `build`: Node runs the TypeScript directly (type stripping), so there is nothing to build.
 
-`npm run backtest` and `npm run evolve` are safe to run (fake money, free public data, cached in `data/`), but they are tools, not checks.
+`npm run backtest`, `npm run evolve` and `npm run sweep` without `--claude-runs` are safe to run (fake money, free public data, cached in `data/`), but they are tools, not checks.
 
 ## Skills for this project
 
@@ -40,9 +41,10 @@ No `build`: Node runs the TypeScript directly (type stripping), so there is noth
 | `src/backtest.ts` | Runs settings over candles; buy-and-hold baseline; stats |
 | `src/judge.ts` | Accepts or rejects a change on unseen data |
 | `src/evolve.ts` | The review loop and the holdout score |
-| `src/agent/` | Reviewer interface and the random reviewer (the control) |
+| `src/agent/` | Reviewer interface, random reviewer (the control), Claude reviewer, spending cap |
+| `src/sweep.ts` | Spread and percentile sums for the eval |
 | `src/data/` | Binance public candles (cached) and a seeded random walk |
-| `src/cli/` | `backtest` and `evolve` commands |
+| `src/cli/` | `backtest`, `evolve` and `sweep` (the eval) commands |
 | `docs/` | Plan and ADRs |
 
 ## Status

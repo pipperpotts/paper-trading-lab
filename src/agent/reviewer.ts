@@ -8,7 +8,23 @@ export interface ReviewInput {
   settings: Settings;
   stats: Stats;
   trades: Trade[];
-  limits: typeof LIMITS;
+  market: MarketSummary;
+  /** Every earlier suggestion in this run and what the judge said. */
+  history: PastSuggestion[];
+}
+
+export interface MarketSummary {
+  /** Price change over the window, as a fraction. */
+  change: number;
+  /** Average size of a bar's move, as a fraction. */
+  averageBarMove: number;
+  barMs: number;
+}
+
+export interface PastSuggestion {
+  suggestion: string;
+  kept: boolean;
+  verdict: string;
 }
 
 export interface Proposal {
@@ -22,10 +38,12 @@ export interface Proposal {
  */
 export interface Reviewer {
   readonly name: string;
-  propose(input: ReviewInput): Promise<Proposal>;
+  /** Returns null to leave the settings alone. */
+  propose(input: ReviewInput): Promise<Proposal | null>;
 }
 
-const TUNABLE = ["lookbackBars", "entryThresholdPct", "stopPct", "takeProfitPct", "cooldownBars", "maxHoldBars"] as const;
+/** The only settings a reviewer may change. Shared, so random and Claude get the same freedom. */
+export const TUNABLE = ["lookbackBars", "entryThresholdPct", "stopPct", "takeProfitPct", "cooldownBars", "maxHoldBars"] as const;
 
 /** Nudges one setting by up to 30% either way, inside the limits. No intelligence at all. */
 export class RandomReviewer implements Reviewer {

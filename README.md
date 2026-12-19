@@ -18,6 +18,18 @@ Can an AI agent improve a trading strategy by reviewing its own losing trades? S
 
 With daily reviews the judge rejected all 125 proposed changes, because no window had enough trades to tell skill from luck. With weekly reviews, blind random nudges "improved" the holdout result by about 9% on one seed and changed nothing on another. Lucky runs look like learning.
 
+### How far luck alone gets you
+
+200 runs per coin of the random reviewer, weekly reviews, scored on the holdout (about the last 54 days):
+
+| Coin | Worst | Middle run | Best | Starting rules | Buy and hold |
+|---|---|---|---|---|---|
+| BTC | -17.6% | +1.5% | +21.6% | +0.8% | -43.0% |
+| ETH | -19.6% | -9.4% | +8.9% | -10.9% | -35.0% |
+| SOL | -19.3% | -1.2% | +19.8% | +1.6% | -43.1% |
+
+Pick the best run and blind luck looks like a 22% win. That spread is the bar an AI reviewer has to clear. Prices fell hard in this period and the rules can bet on falls, so beating buy-and-hold here says little.
+
 ## Run it
 
 Needs Node 24 or later.
@@ -27,6 +39,9 @@ npm install
 npm run backtest                       # default vs tweet vs buy-and-hold
 npm run backtest -- --interval 15m --days 60
 npm run evolve -- --seed 1             # review loop with the random reviewer
+npm run sweep                          # 200 random runs per coin (free)
+npm run sweep -- --claude-runs 5 --estimate      # price a Claude run (free)
+npm run sweep -- --claude-runs 5 --max-cost 1    # PAID, with a hard cap in US dollars
 npm run backtest -- --synthetic        # offline, on a random walk with no edge
 ```
 

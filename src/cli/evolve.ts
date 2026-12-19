@@ -16,7 +16,7 @@ const values = parse({
 
 let reviewer: Reviewer;
 if (values.reviewer === "random") reviewer = new RandomReviewer(num(values.seed, "seed"));
-else throw new Error(`Unknown reviewer "${values.reviewer}". Only "random" exists so far; the Claude reviewer waits on a cost OK.`);
+else throw new Error(`Unknown reviewer "${values.reviewer}". Claude runs go through npm run sweep, which has the spending cap.`);
 
 const { candles, label } = await candlesFrom(values);
 const result = await evolve(candles, DEFAULT_SETTINGS, reviewer, DEFAULT_COSTS, {

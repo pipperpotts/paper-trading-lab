@@ -1,7 +1,7 @@
 import { buyAndHold, runBacktest, type Stats } from "./backtest.ts";
 import { judgeChange, DEFAULT_RULES, type JudgeRules } from "./judge.ts";
-import { LIMITS, type Settings } from "./strategy.ts";
-import type { Reviewer } from "./agent/reviewer.ts";
+import type { Settings } from "./strategy.ts";
+import type { MarketSummary, PastSuggestion, Reviewer } from "./agent/reviewer.ts";
 import type { Candle, Costs } from "./types.ts";
 
 export interface EvolveOptions {
@@ -33,6 +33,17 @@ export interface EvolveResult {
   holdout: { start: Stats; evolved: Stats; buyAndHold: Stats };
 }
 
+export function summariseMarket(window: readonly Candle[]): MarketSummary {
+  const first = window[0]!;
+  const last = window[window.length - 1]!;
+  const moves = window.map((c) => Math.abs(c.close / c.open - 1));
+  return {
+    change: last.close / first.open - 1,
+    averageBarMove: moves.reduce((a, b) => a + b, 0) / moves.length,
+    barMs: window.length > 1 ? window[1]!.time - first.time : 1,
+  };
+}
+
 /**
  * The self-improvement loop, done honestly. The data is split into a development
  * part and a holdout. In development, after each window the reviewer proposes a
@@ -56,13 +67,25 @@ export async function evolve(
 
   let current = start;
   const steps: Step[] = [];
+  const history: PastSuggestion[] = [];
   for (let w = 0; w < windows - 1; w++) {
     const reviewed: [number, number] = [w * opts.windowBars, (w + 1) * opts.windowBars];
     const judged: [number, number] = [reviewed[1], Math.min(reviewed[1] + opts.windowBars, holdoutStart)];
     const seen = runBacktest(candles.slice(...reviewed), current, costs);
-    const proposal = await reviewer.propose({ settings: current, stats: seen.stats, trades: seen.trades, limits: LIMITS });
+    const proposal = await reviewer.propose({
+      settings: current,
+      stats: seen.stats,
+      trades: seen.trades,
+      market: summariseMarket(candles.slice(...reviewed)),
+      history: [...history],
+    });
+    if (!proposal) {
+      steps.push({ window: w, reviewed, judged, proposal: "No change suggested", accepted: false, verdict: "Nothing to judge" });
+      continue;
+    }
     const verdict = judgeChange(current, proposal.settings, candles.slice(...judged), costs, rules);
     if (verdict.accepted) current = proposal.settings;
+    history.push({ suggestion: proposal.reason, kept: verdict.accepted, verdict: verdict.reason });
     steps.push({ window: w, reviewed, judged, proposal: proposal.reason, accepted: verdict.accepted, verdict: verdict.reason });
   }
 
